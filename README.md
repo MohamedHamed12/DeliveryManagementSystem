@@ -1,5 +1,4 @@
 # Real-Time Fleet & Delivery Management System
-
 ## Complete System Design & Implementation Guide
 
 **Author:** Software Architecture Team  
@@ -7,12 +6,12 @@
 **Last Updated:** December 2025
 
 ---
+
 ## Executive Summary
 
 This document provides a comprehensive, production-ready blueprint for building a Real-Time Fleet & Delivery Management System using Laravel. The system is designed to handle 10,000+ active vehicles with real-time GPS tracking, delivery management, and multi-channel notifications.
 
 **Target Scale:**
-
 - 10,000+ concurrent active vehicles
 - 50,000+ location updates per minute
 - 100,000+ concurrent WebSocket connections
@@ -24,22 +23,22 @@ This document provides a comprehensive, production-ready blueprint for building 
 
 # Table of Contents
 
-1. System Overview & Requirements
-2. System Architecture
-3. Technology Stack & Tools
-4. Domain-Driven Design
-5. Database Architecture
-6. Real-Time Communication Architecture
-7. API Design & Standards
-8. Security Architecture
-9. Project Structure
-10. Implementation Phases
-11. Testing Strategy
-12. DevOps & Infrastructure
-13. Monitoring & Observability
-14. Performance Optimization
-15. Microservices Migration Path
-16. Disaster Recovery
+1. [System Overview & Requirements](#1-system-overview--requirements)
+2. [System Architecture](#2-system-architecture)
+3. [Technology Stack & Tools](#3-technology-stack--tools)
+4. [Domain-Driven Design](#4-domain-driven-design)
+5. [Database Architecture](#5-database-architecture)
+6. [Real-Time Communication Architecture](#6-real-time-communication-architecture)
+7. [API Design & Standards](#7-api-design--standards)
+8. [Security Architecture](#8-security-architecture)
+9. [Project Structure](#9-project-structure)
+10. [Implementation Phases](#10-implementation-phases)
+11. [Testing Strategy](#11-testing-strategy)
+12. [DevOps & Infrastructure](#12-devops--infrastructure)
+13. [Monitoring & Observability](#13-monitoring--observability)
+14. [Performance Optimization](#14-performance-optimization)
+15. [Microservices Migration Path](#15-microservices-migration-path)
+16. [Disaster Recovery](#16-disaster-recovery)
 
 ---
 
@@ -50,7 +49,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 ### Core Business Capabilities
 
 **Fleet Management**
-
 - Manage unlimited vehicles with detailed specifications
 - Track vehicle lifecycle (acquisition, maintenance, retirement)
 - Monitor vehicle health and maintenance schedules
@@ -58,7 +56,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 - Track fuel consumption and costs
 
 **Real-Time Tracking**
-
 - Live GPS tracking with sub-second updates
 - Historical route playback
 - Geofencing with automatic alerts
@@ -66,7 +63,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 - Idle time tracking and reporting
 
 **Delivery Management**
-
 - Order creation and management
 - Dynamic route optimization
 - Real-time ETA calculation
@@ -75,21 +71,18 @@ This document provides a comprehensive, production-ready blueprint for building 
 - Priority-based delivery scheduling
 
 **Communication System**
-
 - Multi-channel notifications (SMS, Email, Push, In-app)
 - Real-time chat between dispatchers and drivers
 - Automated customer notifications
 - Alert management system
 
 **User Management**
-
 - Role-based access control (RBAC)
 - Multi-tenant support
 - Driver performance tracking
 - Dispatcher workload management
 
 **Analytics & Reporting**
-
 - Real-time dashboards
 - Performance metrics and KPIs
 - Custom report generation
@@ -99,7 +92,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 ## 1.2 Functional Requirements
 
 ### FR-001: Vehicle Management
-
 - **FR-001.1:** System shall support CRUD operations for vehicles
 - **FR-001.2:** System shall track vehicle status (available, in-use, maintenance, out-of-service)
 - **FR-001.3:** System shall maintain vehicle maintenance history
@@ -107,7 +99,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 - **FR-001.5:** System shall calculate and predict maintenance schedules
 
 ### FR-002: GPS Tracking
-
 - **FR-002.1:** System shall accept location updates at minimum 1-second intervals
 - **FR-002.2:** System shall store historical location data for minimum 1 year
 - **FR-002.3:** System shall broadcast location updates in real-time
@@ -115,7 +106,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 - **FR-002.5:** System shall calculate accurate distance and duration metrics
 
 ### FR-003: Delivery Management
-
 - **FR-003.1:** System shall support order creation with multiple delivery points
 - **FR-003.2:** System shall optimize routes for multiple deliveries
 - **FR-003.3:** System shall calculate and update ETA dynamically
@@ -123,7 +113,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 - **FR-003.5:** System shall capture proof of delivery
 
 ### FR-004: Notification System
-
 - **FR-004.1:** System shall support SMS notifications via Twilio/SNS
 - **FR-004.2:** System shall support email notifications
 - **FR-004.3:** System shall support push notifications to mobile apps
@@ -131,7 +120,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 - **FR-004.5:** System shall support notification preferences per user
 
 ### FR-005: User Management
-
 - **FR-005.1:** System shall support role-based permissions
 - **FR-005.2:** System shall support multi-tenant isolation
 - **FR-005.3:** System shall track user activity logs
@@ -140,7 +128,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 ## 1.3 Non-Functional Requirements
 
 ### NFR-001: Performance
-
 - API response time < 200ms for 95th percentile
 - Location update processing < 100ms
 - Support 50,000 location updates per minute
@@ -148,7 +135,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 - WebSocket message delivery < 1 second
 
 ### NFR-002: Scalability
-
 - Horizontal scaling for application servers
 - Database read replicas for reporting
 - Message queue-based async processing
@@ -156,7 +142,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 - Auto-scaling based on load
 
 ### NFR-003: Availability
-
 - 99.9% uptime (8.76 hours downtime per year)
 - Zero-downtime deployments
 - Automatic failover for critical services
@@ -164,7 +149,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 - Health checks and self-healing
 
 ### NFR-004: Security
-
 - HTTPS/TLS 1.3 for all communications
 - JWT or Laravel Sanctum for API authentication
 - Role-based access control (RBAC)
@@ -175,7 +159,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 - Regular security audits
 
 ### NFR-005: Reliability
-
 - Data backup every 6 hours
 - Point-in-time recovery for databases
 - Transaction atomicity for critical operations
@@ -183,7 +166,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 - Circuit breakers for external services
 
 ### NFR-006: Maintainability
-
 - Comprehensive API documentation
 - Code coverage > 80%
 - Automated testing in CI/CD
@@ -191,7 +173,6 @@ This document provides a comprehensive, production-ready blueprint for building 
 - Infrastructure as Code (IaC)
 
 ### NFR-007: Compliance
-
 - GDPR compliance for EU data
 - Data retention policies
 - Audit logging for sensitive operations
@@ -369,7 +350,6 @@ Module/
 ## 3.1 Core Technologies
 
 ### Backend Framework
-
 ```yaml
 Framework: Laravel 11.x
 PHP Version: 8.3+
@@ -529,7 +509,6 @@ composer require pestphp/pest-plugin-faker --dev # ^2.0
 ### Package Usage Guide
 
 **Laravel Sanctum** - API Authentication
-
 ```php
 // Lightweight token-based auth
 // Perfect for SPA and mobile apps
@@ -545,7 +524,6 @@ Route::middleware('auth:sanctum')->group(function () {
 ```
 
 **Spatie Permission** - RBAC
-
 ```php
 // Define roles and permissions
 Role::create(['name' => 'dispatcher']);
@@ -562,7 +540,6 @@ if ($user->can('manage vehicles')) {
 ```
 
 **Spatie Query Builder** - Advanced Filtering
-
 ```php
 // Enable complex API queries
 $vehicles = QueryBuilder::for(Vehicle::class)
@@ -575,7 +552,6 @@ $vehicles = QueryBuilder::for(Vehicle::class)
 ```
 
 **Laravel Horizon** - Queue Management
-
 ```php
 // Beautiful dashboard for queues
 // Job monitoring and retry logic
@@ -788,27 +764,23 @@ IDE:
 **Responsibility:** Manage vehicles and their lifecycle
 
 **Core Entities:**
-
 - Vehicle
 - VehicleType
 - MaintenanceRecord
 - FuelLog
 
 **Value Objects:**
-
 - VehicleStatus (enum)
 - LicensePlate
 - VIN
 
 **Domain Events:**
-
 - VehicleCreated
 - VehicleAssigned
 - MaintenanceScheduled
 - MaintenanceDue
 
 **Use Cases:**
-
 - Register new vehicle
 - Assign driver to vehicle
 - Schedule maintenance
@@ -820,20 +792,17 @@ IDE:
 **Responsibility:** Handle real-time location and route data
 
 **Core Entities:**
-
 - Location
 - Route
 - Geofence
 - Trip
 
 **Value Objects:**
-
 - Coordinates (latitude, longitude)
 - Speed
 - Heading
 
 **Domain Events:**
-
 - LocationUpdated
 - GeofenceEntered
 - GeofenceExited
@@ -842,7 +811,6 @@ IDE:
 - TripCompleted
 
 **Use Cases:**
-
 - Update vehicle location
 - Create geofence
 - Monitor geofence breaches
@@ -854,7 +822,6 @@ IDE:
 **Responsibility:** Manage orders and delivery execution
 
 **Core Entities:**
-
 - Delivery
 - Order
 - DeliveryItem
@@ -862,21 +829,18 @@ IDE:
 - Customer
 
 **Value Objects:**
-
 - DeliveryStatus (enum)
 - DeliveryPriority (enum)
 - Address
 - ETA
 
 **Aggregates:**
-
 - Delivery (aggregate root)
-    - Order
-    - DeliveryItems
-    - DeliveryProofs
+  - Order
+  - DeliveryItems
+  - DeliveryProofs
 
 **Domain Events:**
-
 - DeliveryCreated
 - DeliveryAssigned
 - DeliveryPickedUp
@@ -886,7 +850,6 @@ IDE:
 - ETAUpdated
 
 **Use Cases:**
-
 - Create delivery order
 - Assign delivery to driver
 - Optimize multi-stop route
@@ -899,24 +862,20 @@ IDE:
 **Responsibility:** Multi-channel message delivery
 
 **Core Entities:**
-
 - Notification
 - NotificationTemplate
 - NotificationLog
 
 **Value Objects:**
-
 - NotificationChannel (enum: SMS, Email, Push, In-App)
 - NotificationPriority
 
 **Domain Events:**
-
 - NotificationSent
 - NotificationFailed
 - NotificationDelivered
 
 **Use Cases:**
-
 - Send notification
 - Manage user preferences
 - Retry failed notifications
@@ -927,7 +886,6 @@ IDE:
 **Responsibility:** Identity, authentication, authorization
 
 **Core Entities:**
-
 - User
 - Driver
 - Dispatcher
@@ -936,13 +894,11 @@ IDE:
 - Permission
 
 **Value Objects:**
-
 - UserType (enum)
 - PhoneNumber
 - EmailAddress
 
 **Domain Events:**
-
 - UserCreated
 - UserActivated
 - UserDeactivated
@@ -950,7 +906,6 @@ IDE:
 - DriverShiftEnded
 
 **Use Cases:**
-
 - Register user
 - Authenticate user
 - Manage roles and permissions
@@ -1885,4 +1840,1082 @@ REVERB_PORT=8080
 REVERB_SCHEME=http
 
 REVERB_ALLOWED_ORIGINS=*
+```
+
+### Broadcasting Configuration
+
+```php
+// config/broadcasting.php
+'connections' => [
+    'reverb' => [
+        'driver' => 'reverb',
+        'key' => env('REVERB_APP_KEY'),
+        'secret' => env('REVERB_APP_SECRET'),
+        'app_id' => env('REVERB_APP_ID'),
+        'options' => [
+            'host' => env('REVERB_HOST', '0.0.0.0'),
+            'port' => env('REVERB_PORT', 8080),
+            'scheme' => env('REVERB_SCHEME', 'http'),
+            'useTLS' => env('REVERB_SCHEME', 'http') === 'https',
+        ],
+        'client_options' => [
+            // Options from config/reverb.php
+        ],
+        'scaling' => [
+            'enabled' => env('REVERB_SCALING_ENABLED', false),
+            'channel' => env('REVERB_SCALING_CHANNEL', 'reverb'),
+        ],
+    ],
+
+    'pusher' => [
+        // Fallback option
+        'driver' => 'pusher',
+        'key' => env('PUSHER_APP_KEY'),
+        'secret' => env('PUSHER_APP_SECRET'),
+        'app_id' => env('PUSHER_APP_ID'),
+        'options' => [
+            'cluster' => env('PUSHER_APP_CLUSTER'),
+            'host' => env('PUSHER_HOST') ?: 'api-'.env('PUSHER_APP_CLUSTER', 'mt1').'.pusher.com',
+            'port' => env('PUSHER_PORT', 443),
+            'scheme' => env('PUSHER_SCHEME', 'https'),
+            'encrypted' => true,
+            'useTLS' => env('PUSHER_SCHEME', 'https') === 'https',
+        ],
+    ],
+],
+```
+
+## 6.2 Broadcasting Events
+
+### Location Update Event
+
+```php
+// app/Modules/Tracking/Events/LocationUpdated.php
+<?php
+
+namespace App\Modules\Tracking\Events;
+
+use App\Modules\Tracking\Models\Location;
+use Illuminate\Broadcasting\Channel;
+use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PresenceChannel;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+
+class LocationUpdated implements ShouldBroadcast
+{
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    public function __construct(
+        public Location $location
+    ) {}
+
+    /**
+     * Get the channels the event should broadcast on.
+     */
+    public function broadcastOn(): array
+    {
+        return [
+            // Public channel for all dispatchers
+            new Channel('fleet.tracking'),
+            
+            // Private channel for specific vehicle
+            new PrivateChannel('vehicle.'.$this->location->vehicle_id),
+            
+            // Private channel for driver
+            new PrivateChannel('driver.'.$this->location->driver_id),
+        ];
+    }
+
+    /**
+     * The event's broadcast name.
+     */
+    public function broadcastAs(): string
+    {
+        return 'location.updated';
+    }
+
+    /**
+     * Get the data to broadcast.
+     */
+    public function broadcastWith(): array
+    {
+        return [
+            'vehicle_id' => $this->location->vehicle_id,
+            'driver_id' => $this->location->driver_id,
+            'latitude' => $this->location->coordinates->latitude,
+            'longitude' => $this->location->coordinates->longitude,
+            'speed' => $this->location->speed,
+            'heading' => $this->location->heading,
+            'battery_level' => $this->location->battery_level,
+            'timestamp' => $this->location->recorded_at->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Determine if this event should be broadcast synchronously.
+     */
+    public function shouldBroadcastNow(): bool
+    {
+        // Broadcast immediately for real-time tracking
+        return true;
+    }
+}
+```
+
+### Delivery Status Event
+
+```php
+// app/Modules/Delivery/Events/DeliveryStatusChanged.php
+<?php
+
+namespace App\Modules\Delivery\Events;
+
+use App\Modules\Delivery\Models\Delivery;
+use Illuminate\Broadcasting\Channel;
+use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+
+class DeliveryStatusChanged implements ShouldBroadcast
+{
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    public function __construct(
+        public Delivery $delivery,
+        public string $previousStatus
+    ) {}
+
+    public function broadcastOn(): array
+    {
+        return [
+            new PrivateChannel('delivery.'.$this->delivery->id),
+            new PrivateChannel('customer.'.$this->delivery->order->customer_id),
+            new Channel('dispatchers'),
+        ];
+    }
+
+    public function broadcastAs(): string
+    {
+        return 'delivery.status.changed';
+    }
+
+    public function broadcastWith(): array
+    {
+        return [
+            'delivery_id' => $this->delivery->id,
+            'delivery_number' => $this->delivery->delivery_number,
+            'previous_status' => $this->previousStatus,
+            'current_status' => $this->delivery->status->value,
+            'estimated_delivery_time' => $this->delivery->estimated_delivery_time?->toIso8601String(),
+            'driver' => [
+                'id' => $this->delivery->driver_id,
+                'name' => $this->delivery->driver?->name,
+            ],
+            'updated_at' => $this->delivery->updated_at->toIso8601String(),
+        ];
+    }
+}
+```
+
+## 6.3 Channel Authorization
+
+```php
+// routes/channels.php
+<?php
+
+use Illuminate\Support\Facades\Broadcast;
+use App\Models\User;
+
+// Private vehicle channel (only driver and dispatchers)
+Broadcast::channel('vehicle.{vehicleId}', function (User $user, string $vehicleId) {
+    return $user->hasRole(['admin', 'dispatcher']) || 
+           $user->vehicles()->where('id', $vehicleId)->exists();
+});
+
+// Private driver channel
+Broadcast::channel('driver.{driverId}', function (User $user, string $driverId) {
+    return $user->id === $driverId || $user->hasRole(['admin', 'dispatcher']);
+});
+
+// Private delivery channel
+Broadcast::channel('delivery.{deliveryId}', function (User $user, string $deliveryId) {
+    if ($user->hasRole(['admin', 'dispatcher'])) {
+        return true;
+    }
+    
+    // Check if user is the assigned driver
+    return \App\Modules\Delivery\Models\Delivery::where('id', $deliveryId)
+        ->where('driver_id', $user->id)
+        ->exists();
+});
+
+// Private customer channel
+Broadcast::channel('customer.{customerId}', function (User $user, string $customerId) {
+    return $user->hasRole(['admin', 'dispatcher']);
+});
+
+// Presence channel for dispatchers
+Broadcast::channel('dispatchers', function (User $user) {
+    if ($user->hasRole('dispatcher')) {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'avatar' => $user->avatar_url,
+        ];
+    }
+    return false;
+});
+
+// Fleet tracking channel (public for authenticated users)
+Broadcast::channel('fleet.tracking', function (User $user) {
+    return $user->hasAnyRole(['admin', 'dispatcher']);
+});
+```
+
+## 6.4 Client-Side Integration
+
+### Laravel Echo Setup
+
+```javascript
+// resources/js/bootstrap.js
+import Echo from 'laravel-echo';
+import Pusher from 'pusher-js';
+
+window.Pusher = Pusher;
+
+window.Echo = new Echo({
+    broadcaster: 'reverb',
+    key: import.meta.env.VITE_REVERB_APP_KEY,
+    wsHost: import.meta.env.VITE_REVERB_HOST,
+    wsPort: import.meta.env.VITE_REVERB_PORT ?? 80,
+    wssPort: import.meta.env.VITE_REVERB_PORT ?? 443,
+    forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
+    enabledTransports: ['ws', 'wss'],
+    authEndpoint: '/broadcasting/auth',
+    auth: {
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem('api_token')}`,
+        },
+    },
+});
+```
+
+### React Component Example
+
+```jsx
+// resources/js/components/FleetMap.jsx
+import { useEffect, useState } from 'react';
+import Echo from 'laravel-echo';
+
+export default function FleetMap() {
+    const [vehicles, setVehicles] = useState({});
+
+    useEffect(() => {
+        // Subscribe to fleet tracking channel
+        const channel = window.Echo.channel('fleet.tracking');
+
+        channel.listen('.location.updated', (event) => {
+            setVehicles(prev => ({
+                ...prev,
+                [event.vehicle_id]: {
+                    latitude: event.latitude,
+                    longitude: event.longitude,
+                    speed: event.speed,
+                    heading: event.heading,
+                    battery_level: event.battery_level,
+                    timestamp: event.timestamp,
+                }
+            }));
+        });
+
+        // Cleanup
+        return () => {
+            channel.stopListening('.location.updated');
+            window.Echo.leave('fleet.tracking');
+        };
+    }, []);
+
+    return (
+        <div className="fleet-map">
+            {Object.entries(vehicles).map(([vehicleId, location]) => (
+                <VehicleMarker 
+                    key={vehicleId}
+                    vehicleId={vehicleId}
+                    location={location}
+                />
+            ))}
+        </div>
+    );
+}
+```
+
+### Mobile App Integration (React Native)
+
+```javascript
+// mobile/src/services/websocket.js
+import Echo from 'laravel-echo';
+import Pusher from 'pusher-js/react-native';
+
+class WebSocketService {
+    constructor() {
+        this.echo = null;
+        this.listeners = new Map();
+    }
+
+    connect(token) {
+        this.echo = new Echo({
+            broadcaster: 'pusher',
+            key: Config.PUSHER_APP_KEY,
+            cluster: Config.PUSHER_APP_CLUSTER,
+            forceTLS: true,
+            authEndpoint: `${Config.API_URL}/broadcasting/auth`,
+            auth: {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            },
+        });
+    }
+
+    subscribeToDelivery(deliveryId, callback) {
+        const channel = this.echo.private(`delivery.${deliveryId}`);
+        
+        channel.listen('.delivery.status.changed', (event) => {
+            callback(event);
+        });
+
+        this.listeners.set(`delivery.${deliveryId}`, channel);
+    }
+
+    subscribeToDriverChannel(driverId, onLocationRequest) {
+        const channel = this.echo.private(`driver.${driverId}`);
+        
+        channel.listen('.location.request', (event) => {
+            onLocationRequest(event);
+        });
+
+        return channel;
+    }
+
+    disconnect() {
+        if (this.echo) {
+            this.listeners.forEach(channel => {
+                this.echo.leave(channel);
+            });
+            this.echo.disconnect();
+        }
+    }
+}
+
+export default new WebSocketService();
+```
+
+## 6.5 Performance Optimization for Real-Time
+
+### Batching Location Updates
+
+```php
+// app/Modules/Tracking/Services/LocationBatchService.php
+<?php
+
+namespace App\Modules\Tracking\Services;
+
+use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Facades\Log;
+
+class LocationBatchService
+{
+    private const BATCH_SIZE = 100;
+    private const BATCH_INTERVAL = 1; // seconds
+
+    public function queueLocationUpdate(array $locationData): void
+    {
+        $key = 'location_batch:' . now()->format('YmdHis');
+        
+        Redis::rpush($key, json_encode($locationData));
+        Redis::expire($key, 60); // Expire after 1 minute
+
+        $count = Redis::llen($key);
+        
+        if ($count >= self::BATCH_SIZE) {
+            $this->processBatch($key);
+        }
+    }
+
+    public function processBatch(string $key): void
+    {
+        $locations = Redis::lrange($key, 0, -1);
+        Redis::del($key);
+
+        if (empty($locations)) {
+            return;
+        }
+
+        $data = array_map(fn($loc) => json_decode($loc, true), $locations);
+
+        // Bulk insert
+        DB::table('locations')->insert($data);
+
+        // Broadcast only the latest location per vehicle
+        $latestByVehicle = collect($data)
+            ->groupBy('vehicle_id')
+            ->map(fn($group) => $group->sortByDesc('recorded_at')->first());
+
+        foreach ($latestByVehicle as $location) {
+            broadcast(new LocationUpdated(
+                Location::find($location['id'])
+            ))->toOthers();
+        }
+    }
+
+    public function schedulePeriodicProcessing(): void
+    {
+        // Process batches every second
+        while (true) {
+            $keys = Redis::keys('location_batch:*');
+            
+            foreach ($keys as $key) {
+                $this->processBatch($key);
+            }
+
+            sleep(self::BATCH_INTERVAL);
+        }
+    }
+}
+```
+
+### Rate Limiting Broadcasts
+
+```php
+// app/Modules/Tracking/Events/LocationUpdated.php
+public function broadcastWhen(): bool
+{
+    // Only broadcast if location changed significantly
+    $lastBroadcast = Cache::get("last_broadcast:{$this->location->vehicle_id}");
+    
+    if (!$lastBroadcast) {
+        Cache::put("last_broadcast:{$this->location->vehicle_id}", now(), 5);
+        return true;
+    }
+
+    $timeSinceLastBroadcast = now()->diffInSeconds($lastBroadcast);
+    
+    // Broadcast at most once per second
+    if ($timeSinceLastBroadcast < 1) {
+        return false;
+    }
+
+    Cache::put("last_broadcast:{$this->location->vehicle_id}", now(), 5);
+    return true;
+}
+```
+
+### Redis Pub/Sub for Horizontal Scaling
+
+```php
+// config/broadcasting.php
+'connections' => [
+    'reverb' => [
+        // ... other config
+        'scaling' => [
+            'enabled' => true,
+            'channel' => 'reverb',
+            'server' => [
+                'host' => env('REDIS_HOST', '127.0.0.1'),
+                'port' => env('REDIS_PORT', 6379),
+            ],
+        ],
+    ],
+],
+```
+
+---
+
+# 7. API Design & Standards
+
+## 7.1 RESTful API Design Principles
+
+### Resource Naming Conventions
+
+```
+Good Examples:
+GET    /api/v1/vehicles                 # List vehicles
+GET    /api/v1/vehicles/{id}            # Get vehicle
+POST   /api/v1/vehicles                 # Create vehicle
+PUT    /api/v1/vehicles/{id}            # Update vehicle
+DELETE /api/v1/vehicles/{id}            # Delete vehicle
+GET    /api/v1/vehicles/{id}/locations  # Nested resource
+
+POST   /api/v1/deliveries/{id}/assign   # Action on resource
+POST   /api/v1/deliveries/{id}/complete # Action on resource
+
+Bad Examples:
+GET    /api/v1/getAllVehicles           # Avoid verbs in URLs
+POST   /api/v1/vehicle/create           # Redundant 'create'
+GET    /api/v1/vehicles/list            # Redundant 'list'
+```
+
+### HTTP Methods & Status Codes
+
+```yaml
+GET (Retrieve):
+  Success: 200 OK
+  Not Found: 404 Not Found
+  Example: GET /api/v1/vehicles/123
+
+POST (Create):
+  Success: 201 Created (with Location header)
+  Validation Error: 422 Unprocessable Entity
+  Example: POST /api/v1/vehicles
+
+PUT (Full Update):
+  Success: 200 OK
+  Not Found: 404 Not Found
+  Example: PUT /api/v1/vehicles/123
+
+PATCH (Partial Update):
+  Success: 200 OK
+  Not Found: 404 Not Found
+  Example: PATCH /api/v1/vehicles/123
+
+DELETE:
+  Success: 204 No Content
+  Not Found: 404 Not Found
+  Example: DELETE /api/v1/vehicles/123
+
+Common Error Codes:
+  400 Bad Request: Invalid request format
+  401 Unauthorized: Authentication required
+  403 Forbidden: Insufficient permissions
+  404 Not Found: Resource doesn't exist
+  422 Unprocessable Entity: Validation failed
+  429 Too Many Requests: Rate limit exceeded
+  500 Internal Server Error: Server error
+  503 Service Unavailable: Service down
+```
+
+## 7.2 API Versioning Strategy
+
+### URL-Based Versioning
+
+```php
+// routes/api.php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+// Version 1
+Route::prefix('v1')->group(function () {
+    Route::middleware('auth:sanctum')->group(function () {
+        require __DIR__.'/../app/Modules/Fleet/routes.php';
+        require __DIR__.'/../app/Modules/Tracking/routes.php';
+        require __DIR__.'/../app/Modules/Delivery/routes.php';
+        require __DIR__.'/../app/Modules/Notification/routes.php';
+    });
+});
+
+// Version 2 (with breaking changes)
+Route::prefix('v2')->group(function () {
+    Route::middleware('auth:sanctum')->group(function () {
+        // New version with different response structures
+        require __DIR__.'/../app/Modules/Fleet/routes_v2.php';
+    });
+});
+```
+
+### Version Negotiation Middleware
+
+```php
+// app/Http/Middleware/EnsureApiVersion.php
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+
+class EnsureApiVersion
+{
+    public function handle(Request $request, Closure $next, string $version)
+    {
+        $requestedVersion = $request->header('Accept-Version', 'v1');
+        
+        if ($requestedVersion !== $version) {
+            return response()->json([
+                'error' => 'API version mismatch',
+                'requested' => $requestedVersion,
+                'required' => $version,
+            ], 400);
+        }
+
+        return $next($request);
+    }
+}
+```
+
+## 7.3 Request & Response Standards
+
+### Standard Response Format
+
+```php
+// app/Http/Resources/BaseResource.php
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class BaseResource extends JsonResource
+{
+    protected function wrapData(array $data): array
+    {
+        return [
+            'success' => true,
+            'data' => $data,
+            'meta' => [
+                'timestamp' => now()->toIso8601String(),
+                'version' => 'v1',
+            ],
+        ];
+    }
+}
+```
+
+### Success Response Examples
+
+```json
+// Single Resource
+{
+    "success": true,
+    "data": {
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "license_plate": "ABC-1234",
+        "status": "available",
+        "vehicle_type": {
+            "id": "660e8400-e29b-41d4-a716-446655440000",
+            "name": "Van"
+        }
+    },
+    "meta": {
+        "timestamp": "2024-12-13T10:30:00Z",
+        "version": "v1"
+    }
+}
+
+// Collection
+{
+    "success": true,
+    "data": [
+        {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "license_plate": "ABC-1234"
+        }
+    ],
+    "links": {
+        "first": "http://api.example.com/v1/vehicles?page=1",
+        "last": "http://api.example.com/v1/vehicles?page=10",
+        "prev": null,
+        "next": "http://api.example.com/v1/vehicles?page=2"
+    },
+    "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 10,
+        "per_page": 15,
+        "to": 15,
+        "total": 150,
+        "timestamp": "2024-12-13T10:30:00Z",
+        "version": "v1"
+    }
+}
+```
+
+### Error Response Standard
+
+```php
+// app/Exceptions/Handler.php
+<?php
+
+namespace App\Exceptions;
+
+use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Throwable;
+
+class Handler extends ExceptionHandler
+{
+    public function render($request, Throwable $e)
+    {
+        if ($request->expectsJson()) {
+            return $this->handleApiException($request, $e);
+        }
+
+        return parent::render($request, $e);
+    }
+
+    protected function handleApiException($request, Throwable $e)
+    {
+        $statusCode = method_exists($e, 'getStatusCode') 
+            ? $e->getStatusCode() 
+            : 500;
+
+        $response = [
+            'success' => false,
+            'error' => [
+                'message' => $e->getMessage(),
+                'type' => class_basename($e),
+                'code' => $statusCode,
+            ],
+            'meta' => [
+                'timestamp' => now()->toIso8601String(),
+                'version' => 'v1',
+            ],
+        ];
+
+        // Add validation errors
+        if ($e instanceof ValidationException) {
+            $response['error']['errors'] = $e->errors();
+            $statusCode = 422;
+        }
+
+        // Add trace in development
+        if (config('app.debug')) {
+            $response['error']['trace'] = $e->getTrace();
+        }
+
+        return response()->json($response, $statusCode);
+    }
+}
+```
+
+### Error Response Examples
+
+```json
+// Validation Error
+{
+    "success": false,
+    "error": {
+        "message": "The given data was invalid.",
+        "type": "ValidationException",
+        "code": 422,
+        "errors": {
+            "license_plate": [
+                "The license plate has already been taken."
+            ],
+            "year": [
+                "The year must be between 1900 and 2025."
+            ]
+        }
+    },
+    "meta": {
+        "timestamp": "2024-12-13T10:30:00Z",
+        "version": "v1"
+    }
+}
+
+// Not Found Error
+{
+    "success": false,
+    "error": {
+        "message": "Vehicle not found",
+        "type": "NotFoundHttpException",
+        "code": 404
+    },
+    "meta": {
+        "timestamp": "2024-12-13T10:30:00Z",
+        "version": "v1"
+    }
+}
+
+// Server Error
+{
+    "success": false,
+    "error": {
+        "message": "An unexpected error occurred",
+        "type": "Exception",
+        "code": 500
+    },
+    "meta": {
+        "timestamp": "2024-12-13T10:30:00Z",
+        "version": "v1"
+    }
+}
+```
+
+## 7.4 API Resources & Transformers
+
+### Vehicle Resource
+
+```php
+// app/Modules/Fleet/Resources/VehicleResource.php
+<?php
+
+namespace App\Modules\Fleet\Resources;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class VehicleResource extends JsonResource
+{
+    public function toArray($request): array
+    {
+        return [
+            'id' => $this->id,
+            'license_plate' => $this->license_plate,
+            'make' => $this->make,
+            'model' => $this->model,
+            'year' => $this->year,
+            'vin' => $this->vin,
+            'status' => $this->status->value,
+            'status_label' => $this->status->label(),
+            'capacity_kg' => (float) $this->capacity_kg,
+            'current_odometer' => $this->current_odometer,
+            
+            // Conditional relationships
+            'vehicle_type' => $this->whenLoaded('vehicleType', function () {
+                return new VehicleTypeResource($this->vehicleType);
+            }),
+            
+            'driver' => $this->whenLoaded('driver', function () {
+                return new DriverResource($this->driver);
+            }),
+            
+            'current_location' => $this->when(
+                $this->relationLoaded('latestLocation'),
+                function () {
+                    return new LocationResource($this->latestLocation);
+                }
+            ),
+            
+            // Maintenance info
+            'maintenance' => [
+                'last_date' => $this->last_maintenance_date?->toDateString(),
+                'next_date' => $this->next_maintenance_date?->toDateString(),
+                'is_due' => $this->isMaintenanceDue(),
+            ],
+            
+            // Timestamps
+            'created_at' => $this->created_at->toIso8601String(),
+            'updated_at' => $this->updated_at->toIso8601String(),
+        ];
+    }
+}
+```
+
+### Delivery Resource with Nested Data
+
+```php
+// app/Modules/Delivery/Resources/DeliveryResource.php
+<?php
+
+namespace App/Modules/Delivery/Resources;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class DeliveryResource extends JsonResource
+{
+    public function toArray($request): array
+    {
+        return [
+            'id' => $this->id,
+            'delivery_number' => $this->delivery_number,
+            'status' => $this->status->value,
+            'status_label' => $this->status->label(),
+            'priority' => $this->priority,
+            
+            // Order information
+            'order' => [
+                'id' => $this->order->id,
+                'order_number' => $this->order->order_number,
+                'total_amount' => (float) $this->order->total_amount,
+            ],
+            
+            // Customer
+            'customer' => $this->whenLoaded('order.customer', function () {
+                return [
+                    'id' => $this->order->customer->id,
+                    'name' => $this->order->customer->name,
+                    'phone' => $this->order->customer->phone,
+                ];
+            }),
+            
+            // Locations
+            'pickup' => [
+                'address' => $this->pickup_address,
+                'coordinates' => [
+                    'latitude' => $this->pickup_location->latitude,
+                    'longitude' => $this->pickup_location->longitude,
+                ],
+                'contact' => [
+                    'name' => $this->pickup_contact_name,
+                    'phone' => $this->pickup_contact_phone,
+                ],
+            ],
+            
+            'delivery' => [
+                'address' => $this->delivery_address,
+                'coordinates' => [
+                    'latitude' => $this->delivery_location->latitude,
+                    'longitude' => $this->delivery_location->longitude,
+                ],
+                'contact' => [
+                    'name' => $this->delivery_contact_name,
+                    'phone' => $this->delivery_contact_phone,
+                ],
+            ],
+            
+            // Assignment
+            'vehicle' => $this->when($this->vehicle_id, function () {
+                return [
+                    'id' => $this->vehicle->id,
+                    'license_plate' => $this->vehicle->license_plate,
+                ];
+            }),
+            
+            'driver' => $this->when($this->driver_id, function () {
+                return [
+                    'id' => $this->driver->id,
+                    'name' => $this->driver->name,
+                    'phone' => $this->driver->phone,
+                ];
+            }),
+            
+            // Items
+            'items' => DeliveryItemResource::collection(
+                $this->whenLoaded('items')
+            ),
+            
+            // Proofs
+            'proofs' => DeliveryProofResource::collection(
+                $this->whenLoaded('proofs')
+            ),
+            
+            // Timing
+            'scheduled_at' => $this->scheduled_at?->toIso8601String(),
+            'estimated_delivery_time' => $this->estimated_delivery_time?->toIso8601String(),
+            'picked_up_at' => $this->picked_up_at?->toIso8601String(),
+            'delivered_at' => $this->delivered_at?->toIso8601String(),
+            
+            // Special instructions
+            'special_instructions' => $this->special_instructions,
+            
+            // Timestamps
+            'created_at' => $this->created_at->toIso8601String(),
+            'updated_at' => $this->updated_at->toIso8601String(),
+        ];
+    }
+}
+```
+
+## 7.5 Advanced Filtering & Querying
+
+### Query Builder Implementation
+
+```php
+// app/Modules/Fleet/Http/Controllers/VehicleController.php
+<?php
+
+namespace App\Modules\Fleet\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\Fleet\Models\Vehicle;
+use App\Modules\Fleet\Resources\VehicleResource;
+use Spatie\QueryBuilder\QueryBuilder;
+use Spatie\QueryBuilder\AllowedFilter;
+
+class VehicleController extends Controller
+{
+    public function index()
+    {
+        $vehicles = QueryBuilder::for(Vehicle::class)
+            ->allowedFilters([
+                // Exact filters
+                'status',
+                'vehicle_type_id',
+                AllowedFilter::exact('driver_id'),
+                
+                // Partial filters
+                AllowedFilter::partial('license_plate'),
+                AllowedFilter::partial('make'),
+                AllowedFilter::partial('model'),
+                
+                // Scope filters
+                AllowedFilter::scope('available'),
+                AllowedFilter::scope('maintenance_due'),
+                
+                // Custom callback filter
+                AllowedFilter::callback('year_range', function ($query, $value) {
+                    [$min, $max] = explode(',', $value);
+                    $query->whereBetween('year', [$min, $max]);
+                }),
+            ])
+            ->allowedSorts([
+                'license_plate',
+                'make',
+                'model',
+                'year',
+                'current_odometer',
+                'created_at',
+                'updated_at',
+            ])
+            ->allowedIncludes([
+                'vehicleType',
+                'driver',
+                'driver.profile',
+                'latestLocation',
+                'maintenanceRecords',
+            ])
+            ->defaultSort('-created_at')
+            ->paginate()
+            ->appends(request()->query());
+
+        return VehicleResource::collection($vehicles);
+    }
+}
+```
+
+### Query Examples
+
+```bash
+# Basic filtering
+GET /api/v1/vehicles?filter[status]=available
+
+# Multiple filters
+GET /api/v1/vehicles?filter[status]=available&filter[vehicle_type_id]=abc-123
+
+# Partial match
+GET /api/v1/vehicles?filter[license_plate]=ABC
+
+# Range filter
+GET /api/v1/vehicles?filter[year_range]=2020,2024
+
+# Sorting
+GET /api/v1/vehicles?sort=-created_at,license_plate
+
+# Including relationships
+GET /api/v1/vehicles?include=vehicleType,driver,latestLocation
+
+# Pagination
+GET /api/v1/vehicles?page=2&per_page=20
+
+# Combining all
+GET /api/v1/vehicles?filter[status]=available&sort=-created_at&include=driver&page=1&per_page=15
+```
+
+## 7.6 Authentication & Authorization
+
+### Sanctum Token Authentication
+
+```php
+// app/Modules/User/Http/Controllers/AuthController.php
+<?php
+
+namespace App\Modules/User\Http\Controllers;
+
+use App\Http\Controllers\Controller;
 ```
