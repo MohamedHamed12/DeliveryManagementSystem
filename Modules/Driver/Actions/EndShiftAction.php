@@ -4,10 +4,15 @@ namespace Modules\Driver\Actions;
 
 use Modules\Driver\Models\DriverShift;
 use Modules\Common\Actions\BaseAction;
+use Modules\Fleet\Actions\CheckInVehicleAction;
 use Exception;
 
 class EndShiftAction extends BaseAction
 {
+    public function __construct(
+        protected CheckInVehicleAction $checkInVehicleAction
+    ) {}
+
     /**
      * @throws Exception
      */
@@ -33,7 +38,11 @@ class EndShiftAction extends BaseAction
             'end_odometer' => $endOdometer,
         ]);
 
-        // 3. TODO: Unlock Vehicle via Fleet Module
+        // 3. Unlock Vehicle via Fleet Module
+        $this->checkInVehicleAction->execute($activeShift->vehicle_id, $endOdometer);
+
+        // 4. Clear Cache
+        \Modules\Driver\Models\DriverProfile::where('user_id', $driverId)->update(['current_vehicle_id' => null]);
 
         return $activeShift;
     }

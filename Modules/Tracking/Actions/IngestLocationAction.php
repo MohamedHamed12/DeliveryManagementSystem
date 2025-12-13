@@ -8,6 +8,7 @@ use Modules\Common\Actions\BaseAction;
 use MatanYadaev\EloquentSpatial\Objects\Point;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Modules\Tracking\Actions\CheckGeofenceIntersectionAction;
 
 class IngestLocationAction extends BaseAction
 {
@@ -37,19 +38,26 @@ class IngestLocationAction extends BaseAction
         
         DB::transaction(function () use ($insertData, $vehicleId, $lastPoint) {
             foreach ($insertData as $data) {
-                // Using model create mainly to ensure spatial casting works out of box without raw SQL for now
                 Location::create($data);
             }
-
-            // 2. Broadcast Last Known Position
+            
+            // 2. Trigger Geofencing (async or sync depending on requirement, doing sync for simplicity logic here)
             if ($lastPoint) {
+                 // Resolve action via container or simple instantiation if stateless
+                 app(CheckGeofenceIntersectionAction::class)->execute(
+                     $vehicleId, 
+                     $lastPoint['lat'], 
+                     $lastPoint['lng']
+                 );
+
+                 // 3. Broadcast
                  event(new VehiclePositionUpdated(
                      $vehicleId,
                      $lastPoint['lat'], 
                      $lastPoint['lng'], 
                      $lastPoint['speed'],
                      $lastPoint['heading'],
-                     'moving' // simplified status
+                     'moving'
                  ));
             }
         });

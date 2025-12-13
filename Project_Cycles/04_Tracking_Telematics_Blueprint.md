@@ -1,51 +1,83 @@
-# Cycle 4: Tracking & Telematics Blueprint
+# Cycle 4: Real-Time Tracking & Telematics Blueprint (Production Grade)
 
 ## 1. Architecture: High-Volume Ingestion
-The Tracking module is "Read Heavy" on the dash and "Write Heavy" from devices.
 
-### 1.1 Ingestion Pipeline
-1. **Device/App** sends batch JSON.
-2. **Controller** queues `ProcessLocationBatchJob` (Optimized, no blocking).
-3. **Job** inserts to PostGIS + Broadcasts via Reverb.
+### 1.1 The Challenge
+- **Load**: 10,000+ Vehicles.
+- **Frequency**: 1 point per 5 seconds per vehicle.
+- **Throughput**: ~2,000 requests/sec.
 
-## 2. Detailed Action List
+### 1.2 Ingestion Pipeline (Production Strategy)
+1.  **Edge Layer (Load Balancer)**: Terminates SSL.
+2.  **API Layer (Laravel Octane)**:
+    -   Receives `POST /batch`.
+    -   **Authentication**: Stateless JWT (Sanctum) cached in Redis.
+    -   **Action**: Pushes payload to **Redis Stream** (`telematics_stream`).
+3.  **Worker Layer (Rust/Go or Optimized PHP Consuls)**:
+    -   Consumes `telematics_stream`.
+    -   **Bulk Insert**: Aggregates points and runs `COPY locations FROM STDIN` (Postgres) every 1s.
+    -   **Event Broadcasting**: Publishes to Redis Pub/Sub -> Laravel Reverb.
 
-### 2.1 Location Processing
-| Action Class | Input DTO | Output | Logic |
-|--------------|-----------|--------|-------|
-| `IngestLocationAction` | `LocationBatchData` | `void` | 1. Insert to `locations` table. <br> 2. Update `vehicles` table `current_location` (Cache). <br> 3. Fire `VehicleMovedEvent`. |
-| `AnalyzeRouteAction` | `TripId` | `RouteStats` | Calculate actual vs expected distance via PostGIS `ST_Length`. |
+*Note: For the current PHP implementation, we use Laravel Queues (`ProcessLocationBatchJob`) which is suitable for up to ~500 req/sec.*
 
-### 2.2 Geofencing
-| Action Class | Input DTO | Output | Logic |
-|--------------|-----------|--------|-------|
-| `CheckGeofenceIntersectionAction` | `Point`, `VehicleId` | `Geofence[]` | Query: `ST_Intersects`. |
-| `ProcessGeofenceTriggersAction` | `Vehicle`, `OldPoint`, `NewPoint` | `void` | If was outside AND now inside -> Event `GeofenceEntered`. |
+## 2. Infrastructure & Database Optimization
 
-## 3. Real-Time Events (WebSockets)
-- **Channel**: `private-fleet`
-- **Event Class**: `Modules\Tracking\Events\VehiclePositionUpdated`
-- **Payload**:
-```json
-{
-    "vehicle_id": "...",
-    "lat": 40.7128,
-    "lng": -74.0060,
-    "heading": 180,
-    "speed": 65,
-    "status": "moving"
-}
-```
+### 2.1 Database (PostgreSQL + PostGIS + TimescaleDB)
+- **Extension**: `TimescaleDB` is MANDATORY for production load.
+- **Hypertable**: Convert `locations` to a hypertable chunked by `captured_at` (1 week chunks).
+- **Indexing**:
+  - `(vehicle_id, captured_at DESC)`: Fast "Last Known" queries.
+  - `GIST(location)`: Fast "Geofence" queries.
+
+### 2.2 Redis Strategy
+- **Hot Cache**: `fleet:vehicle:{uuid}:latest` (Hash).
+- **Geofence State**: `fleet:vehicle:{uuid}:geofences` (Set).
+- **Pub/Sub**: Channel `private-fleet` for WebSocket broadcasting.
+
+## 3. Detailed Action Logic (Current PHP Implementation)
+
+### 3.1 Ingestion (`IngestLocationAction`)
+... *Previous logic remains valid for < 1000/sec* ...
+
+### 3.2 Geofencing (`CheckGeofenceIntersectionAction`)
+- **Optimization**: Do NOT query DB for Geofences on every point.
+- **Strategy**:
+    -   Cache **Active Geofences** in local memory or Redis.
+    -   Use `Spatie/Galoops` (PHP) or `GEORADIUS` (Redis) for first-pass filtering.
+    -   Only hit PostGIS `ST_Intersects` if point is within Bounding Box of a geofence.
 
 ## 4. API Specification
+
 ### POST /api/v1/telematics/batch
+**Headers**:
+- `Authorization`: `Bearer <token>` (Validated via Redis)
+- `X-Device-ID`: `UUID`
+
 **Payload**:
 ```json
 {
     "points": [
-        { "ts": 1718919000, "lat": 10.0, "lng": 20.0, "spd": 50 },
-        { "ts": 1718919010, "lat": 10.1, "lng": 20.1, "spd": 55 }
+        { "ts": 1718919000, "lat": 10.0, "lng": 20.0, "spd": 50 }
     ]
 }
 ```
-**Optimization**: Use `upsert` or raw SQL `COPY` if volume > 1000 req/sec. For now, Eloquent `insert()` is fine.
+
+**Logic**:
+1.  **Auth**: Resolve `User` -> `DriverProfile` -> `current_vehicle_id`.
+2.  **Validation**: `VehicleId` must match Assigment.
+3.  **Dispatch**: `ProcessLocationBatchJob` (on `high-priority` queue).
+
+## 5. Domain Models
+
+### `Location` (Time-Series)
+- `vehicle_id`, `location`, `speed`, `heading`, `captured_at`.
+- **Partitioning**: Range Partition by `captured_at`.
+
+### `Geofence`
+- `name`, `type`, `area`.
+- **Caching**: Full table cached in Redis `geofences:all` (GeoJSON).
+
+## 6. Migration Plan for Scale
+1.  **Phase 1 (MVP)**: Standard Postgres Table.
+2.  **Phase 2 (Growth)**: Enable TimescaleDB Hypertable.
+3.  **Phase 3 (Hyper)**: Move Ingestion to Go/Rust Microservice reading from Redis Stream.

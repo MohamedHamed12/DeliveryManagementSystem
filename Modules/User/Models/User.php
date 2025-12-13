@@ -30,4 +30,9 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    public function driverProfile()
+    {
+        return $this->hasOne(\Modules\Driver\Models\DriverProfile::class);
+    }
 }

@@ -12,18 +12,27 @@ class TelematicsController extends Controller
     public function ingest(Request $request)
     {
         $request->validate([
-            'vehicle_id' => 'required|uuid',
+            // 'vehicle_id' => 'required|uuid', // Inferred from Auth
             'points' => 'required|array',
             'points.*.lat' => 'required|numeric',
             'points.*.lng' => 'required|numeric',
             'points.*.ts' => 'required|date',
         ]);
         
-        // In real world, we identify vehicle via Auth token (Driver)
-        // $vehicleId = Auth::user()->driverProfile->current_vehicle_id;
+        // Real world implementation
+        $user = Auth::user();
+        if (!$user || !$user->driverProfile) {
+            return response()->json(['message' => 'Driver profile not found'], 403);
+        }
+
+        $vehicleId = $user->driverProfile->current_vehicle_id;
+
+        if (!$vehicleId) {
+             return response()->json(['message' => 'No active vehicle assignment found'], 403);
+        }
         
         ProcessLocationBatchJob::dispatch(
-            $request->vehicle_id, 
+            $vehicleId, 
             $request->points
         );
 
